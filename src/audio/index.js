@@ -17,6 +17,41 @@ function initializeAudio(client, options = {}) {
   const resolver = new TrackResolver();
   const players = new Map();
   const current = new Map();
+  const inactivityTimeouts = new Map(); // Track inactivity timeouts per guild
+  
+  // Auto-disconnect timeout (5 minutes = 300000ms)
+  const INACTIVITY_TIMEOUT = 5 * 60 * 1000;
+  
+  const startInactivityTimer = (guildId) => {
+    // Clear existing timer if any
+    if (inactivityTimeouts.has(guildId)) {
+      clearTimeout(inactivityTimeouts.get(guildId));
+    }
+    
+    // Start new timer
+    const timeout = setTimeout(async () => {
+      console.log(`[AutoDisconnect] Disconnecting from guild ${guildId} after 5 minutes of inactivity`);
+      try {
+        // Clear queue and disconnect
+        queues.clear(guildId);
+        current.delete(guildId);
+        players.delete(guildId);
+        voice.destroy(guildId);
+        inactivityTimeouts.delete(guildId);
+      } catch (err) {
+        console.error('[AutoDisconnect] Error during auto-disconnect:', err);
+      }
+    }, INACTIVITY_TIMEOUT);
+    
+    inactivityTimeouts.set(guildId, timeout);
+  };
+  
+  const clearInactivityTimer = (guildId) => {
+    if (inactivityTimeouts.has(guildId)) {
+      clearTimeout(inactivityTimeouts.get(guildId));
+      inactivityTimeouts.delete(guildId);
+    }
+  };
   
   // Auto-play next track when current ends
   player.player.on('stateChange', async (oldState, newState) => {
@@ -32,9 +67,17 @@ function initializeAudio(client, options = {}) {
             console.error('[AutoPlay] Failed to play next track:', err);
           }
         } else {
-          console.log('[AutoPlay] Queue empty, stopping playback');
+          console.log('[AutoPlay] Queue empty, starting inactivity timer');
           current.delete(guildId);
+          startInactivityTimer(guildId);
         }
+      }
+    }
+    
+    // Clear inactivity timer when starting to play
+    if (newState.status === AudioPlayerStatus.Playing) {
+      for (const [guildId] of current) {
+        clearInactivityTimer(guildId);
       }
     }
   });
@@ -70,6 +113,9 @@ function initializeAudio(client, options = {}) {
     resolver,
     players,
     current,
+    inactivityTimeouts,
+    startInactivityTimer,
+    clearInactivityTimer,
 
     // Join a voice channel, creating or reusing an existing connection
     async joinChannel(guildId, channelId, { selfDeaf = true } = {}) {
@@ -95,6 +141,9 @@ function initializeAudio(client, options = {}) {
     },
 
     async playTrack(guildId, track) {
+      // Clear inactivity timer when starting to play a track
+      clearInactivityTimer(guildId);
+      
       // Ensure connection exists and player subscribed
       const guild = client.guilds.cache.get(guildId);
       if (!guild) {
