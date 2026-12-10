@@ -7,6 +7,15 @@ const {
   getVoiceConnection
 } = require("@discordjs/voice");
 
+// Ensure libsodium is ready for voice encryption
+let sodiumPromise;
+try {
+  const sodium = require('libsodium-wrappers');
+  sodiumPromise = sodium.ready;
+} catch {
+  console.error('[VoiceConnectionManager] libsodium-wrappers not found, voice may fail');
+}
+
 class VoiceConnectionManager {
   constructor() {
     this.guildIdToConnection = new Map();
@@ -17,6 +26,11 @@ class VoiceConnectionManager {
   }
 
   async connect({ guildId, channelId, adapterCreator }) {
+    // Wait for libsodium to be ready before creating voice connection
+    if (sodiumPromise) {
+      await sodiumPromise;
+    }
+    
     const existing = this.getConnection(guildId);
     if (existing) return existing;
 

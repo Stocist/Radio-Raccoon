@@ -40,5 +40,19 @@ setInterval(() => client.user.setActivity({
   type: ActivityType.Listening }), 10000);
 client.errorLog = config.errorLog
   
+  // Diagnostics: log shard listener counts once at ready (opt-in)
+  try {
+    if (process.env.DIAG_LOG_SHARD_LISTENERS === '1' && client?.ws?.shards) {
+      client.ws.shards.forEach((shard, id) => {
+        try {
+          const errorCount = typeof shard.listenerCount === 'function' ? shard.listenerCount('error') : 'n/a';
+          const readyCount = typeof shard.listenerCount === 'function' ? shard.listenerCount('ready') : 'n/a';
+          // eslint-disable-next-line no-console
+          console.log(`[Diag] Shard ${id} listeners -> error=${errorCount}, ready=${readyCount}`);
+        } catch {}
+      });
+    }
+  } catch {}
+  
 }
 

@@ -19,6 +19,12 @@ module.exports = {
       // Stop playback if any
       try { client.audio?.player?.stop(); } catch {}
 
+      // Clear the queue
+      try { client.audio?.queues?.clear?.(guildId); } catch {}
+
+      // Clear inactivity timer
+      try { client.audio?.clearInactivityTimer?.(guildId); } catch {}
+
       // Disconnect and cleanup
       try { client.audio?.voice?.destroy(guildId); } catch {}
       try { client.audio?.players?.delete?.(guildId); } catch {}

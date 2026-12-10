@@ -6,6 +6,42 @@ const { printWatermark } = require('./util/pw');
 const { initializeAudio } = require('./src/audio');
 const nativeAudioConfig = require('./src/config/audio');
 
+// Fix for @discordjs/voice encryption mode error
+// Ensure libsodium is loaded before @discordjs/voice is used
+const initSodium = async () => {
+  try {
+    const sodium = require('libsodium-wrappers');
+    await sodium.ready;
+    console.log('[Init] libsodium ready for voice encryption');
+  } catch (e) {
+    console.error('[Init] Failed to load libsodium-wrappers:', e.message);
+    console.error('[Init] Voice connections may fail. Run: npm install libsodium-wrappers');
+  }
+};
+
+// Initialize sodium before anything else
+initSodium();
+
+// Optional: increase default listener limit if explicitly requested (diagnostics only)
+if (process.env.INCREASE_LISTENER_LIMIT === '1') {
+  try {
+    const events = require('events');
+    events.defaultMaxListeners = Math.max(50, events.defaultMaxListeners || 10);
+    // eslint-disable-next-line no-console
+    console.log(`[Diag] Raised defaultMaxListeners to ${events.defaultMaxListeners}`);
+  } catch {}
+}
+
+// Diagnostics: log when listener warnings occur to identify offenders
+process.on('warning', (w) => {
+  if (w?.name === 'MaxListenersExceededWarning') {
+    // eslint-disable-next-line no-console
+    console.warn('[Diag] MaxListenersExceededWarning:', w.message);
+    // eslint-disable-next-line no-console
+    if (w?.stack) console.warn(w.stack.split('\n').slice(0, 6).join('\n'));
+  }
+});
+
 const client = new Client({
     intents: Object.keys(GatewayIntentBits).map((a) => {
         return GatewayIntentBits[a];
@@ -15,10 +51,6 @@ const client = new Client({
 client.config = config;
 initializeAudio(client, nativeAudioConfig);
 
-client.on("clientReady", () => {
-  console.log(`Logged in as ${client.user.tag}`);
-});
-
 client.config = config;
 
 fs.readdir("./events", (_err, files) => {
@@ -26,8 +58,14 @@ fs.readdir("./events", (_err, files) => {
     if (!file.endsWith(".js")) return;
     const event = require(`./events/${file}`);
     let eventName = file.split(".")[0]; 
-    client.on(eventName, event.bind(null, client));
-    delete require.cache[require.resolve(`./events/${file}`)];
+    // The ready handler runs once. Its file is named for the event, and the old
+    // 'ready' file name is still mapped (Discord.js v14.15+ renamed the event).
+    if (eventName === 'ready') eventName = 'clientReady';
+    if (eventName === 'clientReady') {
+      client.once(eventName, event.bind(null, client));
+    } else {
+      client.on(eventName, event.bind(null, client));
+    }
   });
 });
 
