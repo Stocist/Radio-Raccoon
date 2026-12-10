@@ -1,5 +1,7 @@
 "use strict";
 
+const { MessageFlags } = require("discord.js");
+
 module.exports = {
   name: "clear",
   description: "Clear the queue",
@@ -12,7 +14,7 @@ module.exports = {
       return interaction.reply({ content: "Queue cleared." });
     } catch (e) {
       console.error("clear command error:", e);
-      return interaction.reply({ content: "Failed to clear queue.", ephemeral: true });
+      return interaction.reply({ content: "Failed to clear queue.", flags: MessageFlags.Ephemeral });
     }
   }
 };

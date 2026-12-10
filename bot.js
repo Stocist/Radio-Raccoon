@@ -15,7 +15,7 @@ const client = new Client({
 client.config = config;
 initializeAudio(client, nativeAudioConfig);
 
-client.on("ready", () => {
+client.on("clientReady", () => {
   console.log(`Logged in as ${client.user.tag}`);
 });
 
@@ -63,7 +63,12 @@ app.get('/', (req, res) => {
     const imagePath = path.join(__dirname, 'index.html');
     res.sendFile(imagePath);
 });
-app.listen(port, () => {
+app.listen(port, (err) => {
+    // Express 5 passes listen errors (for example the port being in use) to this callback
+    if (err) {
+        console.error(`Status page not started on port ${port}: ${err.message}`);
+        return;
+    }
     console.log(`🔗 Listening to: http://localhost:${port}`);
 });
 

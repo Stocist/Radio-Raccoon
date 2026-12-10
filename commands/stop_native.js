@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "stop",
@@ -15,7 +15,7 @@ module.exports = {
       return interaction.reply({ embeds: [embed] });
     } catch (e) {
       console.error("stop_native error:", e);
-      return interaction.reply({ content: "Failed to stop.", ephemeral: true });
+      return interaction.reply({ content: "Failed to stop.", flags: MessageFlags.Ephemeral });
     }
   }
 };

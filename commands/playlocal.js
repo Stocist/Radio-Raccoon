@@ -1,4 +1,4 @@
-const { ApplicationCommandOptionType, EmbedBuilder } = require('discord.js');
+const { ApplicationCommandOptionType, EmbedBuilder, MessageFlags } = require('discord.js');
 
 module.exports = {
   name: 'play',
@@ -18,7 +18,7 @@ module.exports = {
       const member = interaction.member;
       const voiceChannelId = member?.voice?.channelId;
       if (!voiceChannelId) {
-        return interaction.reply({ content: 'Join a voice channel first.', ephemeral: true });
+        return interaction.reply({ content: 'Join a voice channel first.', flags: MessageFlags.Ephemeral });
       }
 
       const query = interaction.options.getString('query');
@@ -190,7 +190,7 @@ module.exports = {
       if (interaction.deferred || interaction.replied) {
         await interaction.editReply({ embeds: [embed] });
       } else {
-        await interaction.reply({ embeds: [embed], ephemeral: true });
+        await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
       }
     }
   },

@@ -157,7 +157,7 @@ class TrackResolver {
             id: t.id,
             title: name,
             artist: artist,
-            duration: Math.floor((t.duration_ms || 0) / 1000),
+            duration: Math.floor((t.duration_ms || t.duration || 0) / 1000),  // spotify-url-info getTracks gives `duration` in ms
             url: null,  // Will be resolved when needed
             thumbnail: t.album?.images?.[0]?.url || null,
             source: 'spotify',
@@ -220,12 +220,13 @@ class TrackResolver {
 
   _ytDlpJsonAsync(args, { timeoutMs } = {}) {
     const cookiesFile = process.env.YTDLP_COOKIES_FILE;
-    const base = cookiesFile ? ['--cookies', cookiesFile] : [];
+    // yt-dlp only uses Deno unless told otherwise; let it use the Node that is already installed
+    const base = ['--js-runtimes', 'node', ...(cookiesFile ? ['--cookies', cookiesFile] : [])];
     const effectiveTimeout = Number.parseInt(timeoutMs || process.env.YTDLP_TIMEOUT_MS || '10000', 10);
 
     const runOnce = (extra = []) => new Promise((resolve, reject) => {
       const child = spawn('yt-dlp', [...base, ...extra, ...args], {
-        stdio: ['ignore', 'pipe', 'ignore']
+        stdio: ['ignore', 'pipe', 'pipe']  // stderr is read below, so it must be a pipe
       });
       let stdout = '';
       let stderr = '';

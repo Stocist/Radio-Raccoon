@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "skip",
@@ -26,7 +26,7 @@ module.exports = {
       }
       if (!next) {
         client.audio?.player?.stop();
-        return interaction.reply({ content: "Queue empty. Stopped.", ephemeral: true });
+        return interaction.reply({ content: "Queue empty. Stopped.", flags: MessageFlags.Ephemeral });
       }
       
       // Show loading status if track needs resolution
@@ -48,7 +48,7 @@ module.exports = {
       }
     } catch (e) {
       console.error("skip_native error:", e);
-      return interaction.reply({ content: "Failed to skip.", ephemeral: true });
+      return interaction.reply({ content: "Failed to skip.", flags: MessageFlags.Ephemeral });
     }
   }
 };

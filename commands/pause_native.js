@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "pause",
@@ -12,14 +12,14 @@ module.exports = {
       const guildId = interaction.guildId;
       const player = client.audio?.players?.get(guildId);
       if (!player) {
-        return interaction.reply({ content: "Nothing is playing.", ephemeral: true });
+        return interaction.reply({ content: "Nothing is playing.", flags: MessageFlags.Ephemeral });
       }
       client.audio.player.pause();
       const embed = new EmbedBuilder().setColor("#ffaa00").setTitle("Paused");
       return interaction.reply({ embeds: [embed] });
     } catch (e) {
       console.error("pause_native error:", e);
-      return interaction.reply({ content: "Failed to pause.", ephemeral: true });
+      return interaction.reply({ content: "Failed to pause.", flags: MessageFlags.Ephemeral });
     }
   }
 };

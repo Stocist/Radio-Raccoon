@@ -5,3 +5,4 @@
 - 2025-08-09 — Use FFmpeg + prism-media for flexible encoding pipeline.
 - 2025-08-09 — Host recommendation: small VPS (DigitalOcean $5) for predictable cost.
 - 2025-08-09 — Add Docker workflow for local and server testing with FFmpeg.
+- 2026-12-10 — Node 26 LTS runtime (Node 20 is end of life, @discordjs/voice 0.19 needs Node 22.12+). Voice encryption uses Node's built-in AES-256-GCM with @noble/ciphers as the XChaCha20 fallback, replacing libsodium-wrappers.
