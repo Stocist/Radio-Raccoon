@@ -14,7 +14,7 @@ For more diagrams (architecture, sequences, data flow), see `docs/`.
 - Configurable native encoder (bitrate/sample rate/channels)
 
 ## Tech Stack
-- Node.js 20, discord.js v14
+- Node.js 26, discord.js v14
 - Voice: @discordjs/voice, prism-media, FFmpeg, Opus
 - Sources: play-dl (YouTube & tokenless Spotify metadata), yt-dlp fallback
 - Optional: Docker for local/server runs
@@ -25,6 +25,8 @@ For more diagrams (architecture, sequences, data flow), see `docs/`.
 npm ci
 # macOS: brew install ffmpeg yt-dlp
 # Ubuntu: sudo apt-get update && sudo apt-get install -y ffmpeg yt-dlp
+# yt-dlp must be 2025.11.12 or newer (the bot passes --js-runtimes node).
+# A distro package can be older: use the release binary, as the Dockerfile does.
 ```
 2) Run
 ```bash

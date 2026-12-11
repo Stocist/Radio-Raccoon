@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "clanker-neck",
@@ -13,7 +13,7 @@ module.exports = {
 
       const connection = client.audio?.voice?.getConnection(guildId);
       if (!connection) {
-        return interaction.reply({ content: "I'm not connected to a voice channel.", ephemeral: true });
+        return interaction.reply({ content: "I'm not connected to a voice channel.", flags: MessageFlags.Ephemeral });
       }
 
       // Stop playback if any
@@ -34,7 +34,7 @@ module.exports = {
       return interaction.reply({ embeds: [embed] });
     } catch (e) {
       console.error("leave_native error:", e);
-      return interaction.reply({ content: "Failed to disconnect.", ephemeral: true });
+      return interaction.reply({ content: "Failed to disconnect.", flags: MessageFlags.Ephemeral });
     }
   }
 };

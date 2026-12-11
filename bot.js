@@ -58,9 +58,10 @@ fs.readdir("./events", (_err, files) => {
     if (!file.endsWith(".js")) return;
     const event = require(`./events/${file}`);
     let eventName = file.split(".")[0]; 
-    // Map 'ready' filename to 'clientReady' event (Discord.js v14.15+ deprecation fix)
-    if (eventName === 'ready') {
-      eventName = 'clientReady';
+    // The ready handler runs once. Its file is named for the event, and the old
+    // 'ready' file name is still mapped (Discord.js v14.15+ renamed the event).
+    if (eventName === 'ready') eventName = 'clientReady';
+    if (eventName === 'clientReady') {
       client.once(eventName, event.bind(null, client));
     } else {
       client.on(eventName, event.bind(null, client));
@@ -100,7 +101,12 @@ app.get('/', (req, res) => {
     const imagePath = path.join(__dirname, 'index.html');
     res.sendFile(imagePath);
 });
-app.listen(port, () => {
+app.listen(port, (err) => {
+    // Express 5 passes listen errors (for example the port being in use) to this callback
+    if (err) {
+        console.error(`Status page not started on port ${port}: ${err.message}`);
+        return;
+    }
     console.log(`🔗 Listening to: http://localhost:${port}`);
 });
 

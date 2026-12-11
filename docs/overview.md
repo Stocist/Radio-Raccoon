@@ -17,7 +17,7 @@ A Discord music bot with a single native playback path:
 - Native path: stable MVP via `/play`; queue controls implemented
 
 ## Tech Stack & Tools
-- Language: Node.js (v20)
+- Language: Node.js (v26)
 - Discord: discord.js v14, @discordjs/voice
 - Audio: prism-media, FFmpeg, Opus encoding
 - Sources: play-dl + yt-dlp (fallback), spotify-url-info (no credentials)

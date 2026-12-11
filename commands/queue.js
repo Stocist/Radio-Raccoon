@@ -1,6 +1,6 @@
 "use strict";
 
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require("discord.js");
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require("discord.js");
 
 module.exports = {
   name: "queue",
@@ -45,7 +45,8 @@ module.exports = {
         new ButtonBuilder().setCustomId('next').setStyle(ButtonStyle.Secondary).setLabel('Next').setDisabled(page >= totalPages)
       );
 
-      const message = await interaction.reply({ embeds: [render()], components: [controls()], fetchReply: true });
+      const response = await interaction.reply({ embeds: [render()], components: [controls()], withResponse: true });
+      const message = response.resource.message;
       if (totalPages === 1) return;
 
       const collector = message.createMessageComponentCollector({ componentType: ComponentType.Button, time: 60_000 });
@@ -60,7 +61,7 @@ module.exports = {
       });
     } catch (e) {
       console.error("queue command error:", e);
-      return interaction.reply({ content: "Failed to show queue.", ephemeral: true });
+      return interaction.reply({ content: "Failed to show queue.", flags: MessageFlags.Ephemeral });
     }
   }
 };

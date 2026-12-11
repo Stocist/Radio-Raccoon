@@ -198,6 +198,7 @@ function initializeAudio(client, options = {}) {
           "-f", "bestaudio[acodec=opus]/bestaudio/best",  // Prefer Opus, then best available
           "--audio-quality", "0",  // Best audio quality
           "--no-part",  // Don't use .part files
+          "--js-runtimes", "node",  // yt-dlp only uses Deno unless told otherwise
           urlToStream
         ], {
           stdio: ["ignore", "pipe", "ignore"]

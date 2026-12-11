@@ -1,7 +1,7 @@
 # Testing & Deployment Guide
 
 ## Prerequisites
-- Node.js 20.x
+- Node.js 26.x
 - FFmpeg installed (required for native path)
   - macOS: `brew install ffmpeg`
   - Ubuntu: `sudo apt-get update && sudo apt-get install -y ffmpeg`
@@ -39,7 +39,7 @@ docker compose up --build
 
 ## Deployment (VPS example)
 - Provision Ubuntu 22.04 (1 vCPU/1GB)
-- Install Node 20, FFmpeg
+- Install Node 26, FFmpeg
 - Clone repo, set TOKEN env (systemd or pm2)
 - Optionally run via Docker/Compose
 
